@@ -1,0 +1,118 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112e2b"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><script src="./install.js" defer></script><title>برنامه سرمایه</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#14312d;background:#eef3ef;line-height:1.6}*{box-sizing:border-box}body{margin:0}header{background:#112e2b;color:#fff;padding:30px max(18px,calc((100% - 1110px)/2));border-bottom:5px solid #d0ac60}h1,h2,p{margin:0}header p{color:#cbded6}main{max-width:1150px;margin:auto;padding:18px;display:grid;gap:16px}section,form,details{background:white;border:1px solid #d7e3dc;border-radius:15px;padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.grid>*{min-width:0}label{display:grid;gap:4px;font-size:.92rem}input,select,textarea,button{font:inherit;border-radius:8px;border:1px solid #91a8a0;padding:8px;min-width:0;background:#fff;color:inherit}input[type=number],input[type=date],input.sh{direction:ltr;text-align:left}button{cursor:pointer;font-weight:bold}.primary{background:#155b4e;color:white;border-color:#155b4e}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}small{color:#4b645e}h2,summary{font-weight:bold;margin-bottom:10px}details{margin-top:12px}summary{cursor:pointer}.wide{grid-column:1/-1}textarea{width:100%}.scroll{overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid #dfe9e3}th{background:#eff6f2}tbody tr:nth-child(even){background:#f8faf9}.warn{color:#8d310b}.icons svg{width:19px;height:19px;vertical-align:middle;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.icon{margin-left:4px}.hint{margin:8px 0}.metric{background:#e9f4ee;border-radius:8px;padding:9px;margin:8px 0} [hidden]{display:none!important}@page{size:A4 landscape;margin:9mm}@media print{header,form,.actions,#iconsPanel,#message{display:none!important}main,section{padding:0;border:0;background:white}.scroll{overflow:visible}table{font-size:10px;white-space:normal}thead{display:table-header-group}tr{break-inside:avoid}}
+main>*{min-width:0}@media(max-width:480px){main{padding:10px}.grid{grid-template-columns:minmax(0,1fr)}main input,main select{max-width:100%}}</style></head><body>
+<header><h1><span class="icon icons" data-icon="brand"></span>برنامه سرمایه</h1><p>مقایسهٔ هدف روزانه، پیپ و حجم معامله</p><div class="actions"><button type="button" id="installApp">نصب برنامه</button></div><p id="installInfo" role="status"></p></header>
+<main><form id="plan"><h2><span class="icon icons" data-icon="target"></span>سرمایه و زمان</h2><div class="grid">
+<label>سرمایهٔ شروع · دلار<input id="initial" type="number" min=".01" step="any" value="100" required></label>
+<label>سرمایهٔ مقصد · دلار<input id="goal" type="number" min=".01" step="any" value="200" required></label>
+<label>هدف سرمایه<select id="goalType"><option value="amount">مبلغ دلخواه</option><option value="double">دو برابر در این بازه</option></select></label>
+<label>مسیر روزانه<select id="mode"><option value="flat">یکسان · دلار ثابت</option><option value="up">سبک به سنگین</option><option value="down">سنگین به سبک</option><option value="pip">پیپ ثابت</option></select></label>
+<label>شروع · میلادی<input id="start" type="date" required></label>
+<label>شروع · شمسی<input class="sh" id="startFa" placeholder="۱۴۰۵-۰۹-۰۷" required></label>
+<label>پایان · میلادی<input id="end" type="date" required></label>
+<label>پایان · شمسی<input class="sh" id="endFa" placeholder="۱۴۰۵-۱۰-۰۷" required></label>
+<label class="wide">تعطیلی‌ها و روزهای کوتاه‌شده<textarea id="holidays" rows="2" placeholder="هر تاریخ در یک خط"></textarea><small>تاریخ شمسی یا میلادی، با «کوتاه» در انتهای خط برای روز کوتاه‌شده. شنبه و یکشنبه حذف می‌شوند. تاریخ‌های بروکر را وارد کن.</small></label>
+</div>
+<details open><summary><span class="icon icons" data-icon="lots"></span>لات و مشخصات حساب</summary><div class="grid">
+<label>روش لات<select id="lotMode"><option value="grow">متناسب با موجودی</option><option value="fixed">ثابت، با بررسی سقف‌ها</option></select></label>
+<label>لات شروع<input id="base" type="number" min=".00001" step="any" value=".01" required></label>
+<label>گام تغییر لات<input id="step" type="number" min=".00001" step="any" value=".01" required></label>
+<label>حداقل لات بروکر<input id="minlot" type="number" min=".00001" step="any" value=".01" required></label>
+<label>سقف لات<input id="maxlot" type="number" min=".00001" step="any" value=".10" required></label>
+<label>ارزش یک پیپ در یک لات · دلار<input id="pipUsd" type="number" min=".00001" step="any" value="1" required></label>
+<label>مارجین یک لات · دلار<input id="marginLot" type="number" min=".01" step="any" value="1500" required></label>
+<label>سهم قابل استفاده برای مارجین · ٪<input id="marginPct" type="number" min=".01" max="100" step="any" value="50" required></label>
+<label>حد ضرر فرضی · پیپ<input id="stop" type="number" min=".01" step="any" value="50" required></label>
+<label>سقف زیان هر معامله · ٪<input id="risk" type="number" min=".01" max="100" step="any" value="1" required></label>
+<label>هزینهٔ یک معامله در یک لات · دلار<input id="fee" type="number" min="0" step="any" value="0" required></label>
+<p class="wide"><small>اعداد اولیه نمونه‌اند. ارزش پیپ، مارجین، هزینه و حجم مجاز را از بروکر وارد کن. برآورد برای یک حجم و یک هزینه در هر روز است و سود یا امکان اجرای سفارش را تضمین نمی‌کند.</small></p>
+</div></details><div class="actions"><button class="primary" type="submit"><span class="icon icons" data-icon="calc"></span>محاسبه و مقایسه</button></div><p id="message" class="warn" role="alert"></p></form>
+<section id="result" hidden><h2><span class="icon icons" data-icon="table"></span>جدول برنامه</h2><p id="headline"></p><div class="scroll"><table id="compare"></table></div><p id="active" class="metric"></p><div class="actions"><button id="copy"><span class="icon icons" data-icon="copy"></span>کپی جدول</button><button id="print"><span class="icon icons" data-icon="print"></span>چاپ جدول</button></div><p id="notice" role="status"></p><textarea id="manual" hidden aria-label="متن قابل کپی" readonly></textarea><div class="scroll"><table id="rows"></table></div></section>
+<section id="iconsPanel"><h2>ظاهر آیکون‌ها</h2><div id="iconSettings" class="grid"></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), day=86400000;
+const fa=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'});
+const tehran=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});
+function parts(fmt,t){const p=Object.fromEntries(fmt.formatToParts(t).map(x=>[x.type,x.value]));return [p.year,p.month,p.day].join('-')}
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const digits=s=>s.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).replaceAll('/','-').trim();
+function parse(s,force=false){
+ const m=digits(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+ if(!m)return NaN;
+ const [y,mo,d]=m.slice(1).map(Number);
+ if(mo<1||mo>12||d<1||d>31)return NaN;
+ const key=[m[1],String(mo).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+ if(!force&&y>=1900&&y<=2199){const t=Date.UTC(y,mo-1,d);return iso(t)===key?t:NaN}
+ if(y<1300||y>1550)return NaN;
+ let lo=Date.UTC(y+621,0,1)/day,hi=Date.UTC(y+623,0,1)/day;
+ while(lo<=hi){const mid=Math.floor((lo+hi)/2),v=parts(fa,mid*day);if(v===key)return mid*day;if(v<key)lo=mid+1;else hi=mid-1}
+ return NaN;
+}
+function sync(g,s,fromFa){const t=parse($(fromFa?s:g).value,fromFa);$(s).setCustomValidity('');if(Number.isFinite(t)){$(g).value=iso(t);$(s).value=parts(fa,t)}else if(fromFa){$(s).setCustomValidity('تاریخ شمسی معتبر وارد کن');$(g).value=''}else{$(s).value=''}}
+const today=parse(parts(tehran,Date.now()));
+$('start').value=iso(today);$('end').value=iso(today+30*day);
+for(const g of ['start','end']){const s=g+'Fa';sync(g,s,false);$(g).addEventListener('input',()=>sync(g,s,false));$(s).addEventListener('input',()=>sync(g,s,true))}
+function updateGoal(){const twice=$('goalType').value==='double';$('goal').readOnly=twice;if(twice)$('goal').value=2*Number($('initial').value)}
+$('goalType').onchange=updateGoal;$('initial').oninput=updateGoal;
+const modeNames={flat:'یکسان · دلار ثابت',up:'سبک به سنگین',down:'سنگین به سبک',pip:'پیپ ثابت'};
+const cols=['روز','شمسی','میلادی','وضعیت','شروع · $','هدف خالص · $','پیپ لازم','لات برآوردی','زیان تا توقف · $','پایان فرضی · $'];
+const fmt=(n,p=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:p}):'—';
+function table(el,headers,rows){el.replaceChildren();const head=el.createTHead().insertRow();for(const v of headers){const th=document.createElement('th');th.scope='col';th.textContent=v;head.append(th)}const body=el.createTBody();for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}}
+function dates(s,e,raw){if(!Number.isFinite(s+e)||e<s||e-s>5*366*day)throw Error('بازهٔ تاریخ را بین یک روز و پنج سال انتخاب کن.');
+ const exceptions=new Map();
+ for(const [i,line] of raw.split('\n').entries()){if(!line.trim())continue;const short=line.trim().endsWith('کوتاه');const date=parse(line.trim().replace(/\s*کوتاه$/,''));if(!Number.isFinite(date))throw Error('تاریخ تعطیلی در خط '+(i+1)+' معتبر نیست.');exceptions.set(date,short?'کوتاه':'تعطیل')}
+ const days=[];for(let t=s;t<=e;t+=day){const w=new Date(t).getUTCDay(),status=exceptions.get(t);if(w!==0&&w!==6&&status!=='تعطیل')days.push({t,status:status||'عادی'})}
+ if(!days.length)throw Error('در این بازه روز معاملاتی وجود ندارد.');
+ return days;
+}
+function volume(b,c){const desired=c.base*(c.grow?b/c.initial:1),margin=b*c.marginPct/100/c.marginLot,risk=b*c.risk/100/(c.stop*c.pipUsd+c.fee);
+ const limit=Math.min(desired,margin,risk,c.maxlot);
+ return limit+1e-10<c.minlot?0:Number((c.minlot+Math.floor((limit-c.minlot+1e-10)/c.step)*c.step).toFixed(9));
+}
+function simulate(days,c,mode,fixed=0){let b=c.initial,missing=0,peak=0,peakLot=0;const n=days.length,delta=c.goal-c.initial;
+ const rows=days.map((d,i)=>{const l=volume(b,c),start=b,w=n===1?1:mode==='up'?.5+i/(n-1):mode==='down'?1.5-i/(n-1):1;
+ const target=mode==='pip'?Math.max(0,(fixed*c.pipUsd-c.fee)*l):delta*w/n;
+ const pips=l?(mode==='pip'?fixed:(target/l+c.fee)/c.pipUsd):NaN;
+ if(!l)missing++;else b+=target;
+ if(Number.isFinite(pips))peak=Math.max(peak,pips);
+ peakLot=Math.max(peakLot,l);
+ return {...d,start,target,pips,l,risk:l*(c.stop*c.pipUsd+c.fee),end:b}
+ });return {rows,b,missing,peak,peakLot}}
+function comparePlans(days,c){let fixed=0;
+ if(volume(c.initial,c)){let lo=c.fee/c.pipUsd,hi=Math.max(1,lo+(c.goal-c.initial)/(volume(c.initial,c)*c.pipUsd));for(let i=0;i<75;i++){const mid=(lo+hi)/2;if(simulate(days,c,'pip',mid).b>=c.goal)hi=mid;else lo=mid}fixed=hi}
+ return Object.fromEntries(Object.keys(modeNames).map(m=>[m,simulate(days,c,m,fixed)]))
+}
+let exported='';
+$('plan').onsubmit=e=>{e.preventDefault();$('message').textContent='';$('notice').textContent='';$('manual').hidden=true;
+ try{
+ const days=dates(parse($('start').value),parse($('end').value),$('holidays').value);
+ const c=Object.fromEntries(['initial','goal','base','step','minlot','maxlot','pipUsd','marginLot','marginPct','stop','risk','fee'].map(k=>[k,$(k).valueAsNumber]));c.grow=$('lotMode').value==='grow';
+ if(c.goal<=c.initial||c.maxlot<c.minlot)throw Error('مقصد باید بیشتر از سرمایهٔ شروع و سقف لات دست‌کم برابر حداقل لات باشد.');
+ if(c.goal>1e12||Object.values(c).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v>1e12)))throw Error('عددهای معتبر تا یک تریلیون وارد کن.');
+ const plans=comparePlans(days,c),mode=$('mode').value,p=plans[mode];
+ const summary=Object.entries(plans).map(([k,v])=>[modeNames[k],fmt(v.b),fmt(v.peak,4),fmt(v.peakLot,6),v.missing]);
+ table($('compare'),['مسیر','پایان فرضی · $','بیشترین پیپ','بیشترین لات','روز بدون حجم مجاز'],summary);
+ const h=days.length+' روز معاملاتی | '+parts(fa,days[0].t)+' تا '+parts(fa,days.at(-1).t)+' | '+iso(days[0].t)+' تا '+iso(days.at(-1).t);
+ $('headline').textContent=h;
+ const status=modeNames[mode]+' | مقصد $'+fmt(c.goal)+' | کسری برآوردی $'+fmt(Math.max(0,c.goal-p.b))+(p.missing?' | حجم مجاز برای '+p.missing+' روز به دست نیامد.':'');
+ $('active').textContent=status;
+ const rows=p.rows.map((r,i)=>[i+1,parts(fa,r.t),iso(r.t),r.l?r.status:r.status+' · بدون حجم مجاز',fmt(r.start),mode==='pip'&&!r.l?'—':fmt(r.target),fmt(r.pips,4),fmt(r.l,6),fmt(r.risk),fmt(r.end)]);
+ table($('rows'),cols,rows);exported=[h,status,cols.join('\t'),...rows.map(r=>r.join('\t'))].join('\n');$('result').hidden=false;
+ }catch(err){$('result').hidden=true;$('message').textContent=err.message}};
+$('print').onclick=()=>window.print();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exported);$('notice').textContent='جدول کپی شد.'}catch{$('manual').value=exported;$('manual').hidden=false;$('manual').select();$('notice').textContent='متن را انتخاب و کپی کن.'}};
+const symbols={chart:'<path d="M3 3v18h18M7 15l4-4 3 2 5-6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',slider:'<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m3 0h1m3 0h1m-9 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/>',table:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 10v9"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/>',print:'<path d="M6 8V3h12v5m0 9h3V8H3v9h3m0-4h12v8H6zM6 11h1"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>',wallet:'<path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v13a1 1 0 0 0 1 1h17V8M17 14h1"/>',none:''};
+const iconLabels={chart:'نمودار',target:'هدف',slider:'تنظیمات',calc:'ماشین‌حساب',table:'جدول',copy:'کپی',print:'چاپگر',calendar:'تقویم',wallet:'کیف پول',none:'بدون آیکون'};
+const defaults={brand:['عنوان برنامه','chart'],target:['سرمایه و زمان','target'],lots:['تنظیم حجم','slider'],calc:['محاسبه','calc'],table:['جدول','table'],copy:['کپی','copy'],print:['چاپ','print']};
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('capital-icons')||'{}')||{}}catch{}
+function paint(k,v){for(const node of document.querySelectorAll('[data-icon="'+k+'"]')){node.innerHTML=symbols[v]?'<svg aria-hidden="true" viewBox="0 0 24 24">'+symbols[v]+'</svg>':'';node.hidden=!symbols[v]}}
+for(const [k,[title,fallback]] of Object.entries(defaults)){
+ const label=document.createElement('label'),select=document.createElement('select');label.textContent=title;
+ for(const [v,name] of Object.entries(iconLabels))select.add(new Option(name,v));
+ select.value=Object.hasOwn(symbols,prefs[k])?prefs[k]:fallback;paint(k,select.value);
+ select.onchange=()=>{prefs[k]=select.value;paint(k,select.value);try{localStorage.setItem('capital-icons',JSON.stringify(prefs))}catch{}};
+ label.append(select);$('iconSettings').append(label);
+}
+</script></body></html>
