@@ -1,4 +1,4 @@
-const cacheName = 'trade-calculator-shell-v4';
+const cacheName = 'trade-calculator-shell-v5';
 const assets = ['index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = assets.map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {
