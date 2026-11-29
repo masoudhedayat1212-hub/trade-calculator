@@ -8,7 +8,6 @@ main>*{min-width:0}@media(max-width:480px){main{padding:10px}.grid{grid-template
 <label>سرمایهٔ مقصد · دلار<input id="goal" type="number" min=".01" step="any" value="200" required></label>
 <label>هدف سرمایه<select id="goalType"><option value="amount">مبلغ دلخواه</option><option value="double">دو برابر در این بازه</option></select></label>
 <label>مسیر روزانه<select id="mode"><option value="compound" selected>رشد مرکب · مثل دوبرابر شدن سرمایه</option><option value="flat">یکسان · دلار ثابت</option><option value="up">سبک به سنگین</option><option value="down">سنگین به سبک</option><option value="pip">پیپ ثابت</option></select></label>
-<label id="paceField">سود دلخواه روز اول · دلار<input id="firstProfit" type="number" min="0.01" max="1000000000000" step="any" placeholder="خالی = محاسبه از روی مقصد"><small>اگر مبلغی وارد کنی، برنامه با همان درصد رشد پیش می‌رود و زمان لازم تا مقصد را نشان می‌دهد.</small></label>
 <label>شروع · میلادی<input id="start" type="date" required></label>
 <label>شروع · شمسی<input readonly aria-haspopup="dialog" class="sh" id="startFa" placeholder="۱۴۰۵-۰۹-۰۷" required></label>
 <label>پایان · میلادی<input id="end" type="date" required></label>
@@ -71,7 +70,7 @@ function drawCalendar(){
    if(+date.split('-')[1]!==month)break;
    const b=document.createElement('button');b.type='button';b.textContent=localNum(i+1);
    b.setAttribute('aria-label',date);b.setAttribute('aria-pressed',String(date===$(calendarField+'Fa').value));
-   b.onclick=()=>{$(calendarField).value=iso(t);sync(calendarField,calendarField+'Fa',false);$('calendar').close()};
+   b.onclick=()=>{$(calendarField).value=iso(t);sync(calendarField,calendarField+'Fa',false);$('calendar').close();calculate()};
    grid.append(b);
  }
  $('prev').disabled=month===1&&year===1300;$('next').disabled=month===12&&year===1550;
@@ -99,22 +98,18 @@ for(const field of ['start','end']){
 function updateGoal(){const twice=$('goalType').value==='double';$('goal').readOnly=twice;if(twice)$('goal').value=2*Number($('initial').value)}
 $('goalType').onchange=updateGoal;$('initial').oninput=updateGoal;
 const modeNames={flat:'یکسان · دلار ثابت',up:'سبک به سنگین',down:'سنگین به سبک',pip:'پیپ ثابت'};
-$('mode').onchange=()=>{const hidden=$('mode').value!=='compound';$('paceField').hidden=hidden;$('firstProfit').disabled=hidden};
-function compoundPlan(days,c,firstProfit){
- const logGoal=Math.log(c.goal/c.initial);
- const step=firstProfit===null?logGoal/days.length:Math.log1p(firstProfit/c.initial);
- const required=Math.ceil(logGoal/step-1e-10);
- let b=c.initial,missing=0;
- const rows=[];
- for(const d of days){
-   if(b>=c.goal)break;
-   const start=b,l=volume(b,c);
-   const target=Math.min(c.goal-b,b*Math.expm1(step));
+function compoundPlan(days,c){
+ const step=Math.log(c.goal/c.initial)/days.length;
+ let balance=c.initial,missing=0;
+ const rows=days.map((d,i)=>{
+   const start=balance,l=volume(start,c);
+   balance=i===days.length-1?c.goal:Math.min(c.goal,Math.max(start,Math.round(c.initial*Math.exp(step*(i+1))*100)/100));
+   const target=balance-start;
    const pips=l?(target/l+c.fee)/c.pipUsd:NaN;
-   if(l){b+=target;if(c.goal-b<=Number.EPSILON*c.goal*16)b=c.goal}else missing++;
-   rows.push({...d,start,l,pips,target,end:b});
- }
- return {rows,b,missing,required,rate:Math.expm1(step)};
+   if(!l)missing++;
+   return {...d,start,l,pips,target,end:balance};
+ });
+ return {rows,b:balance,missing,required:days.length,rate:Math.expm1(step)};
 }
 const cols=['انجام شد','تاریخ شمسی','تاریخ میلادی','هدف سود (دلار)','پیپ لازم','لات','موجودی پایان (دلار)'];
 const fmt=(n,p=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:p}):'—';
@@ -144,23 +139,23 @@ function comparePlans(days,c){let fixed=0;
  return Object.fromEntries(Object.keys(modeNames).map(m=>[m,simulate(days,c,m,fixed)]))
 }
 let exportPlan=()=>'';
-$('plan').onsubmit=e=>{e.preventDefault();$('message').textContent='';$('notice').textContent='';$('manual').hidden=true;
+function calculate(){$('message').textContent='';$('notice').textContent='';$('manual').hidden=true;
  try{
+ if(!$('plan').checkValidity())throw Error('مبلغ‌ها و تاریخ‌های معتبر وارد کنید.');
  const days=dates(parse($('start').value),parse($('end').value),$('holidays').value);
  const c=Object.fromEntries(['initial','goal','base','step','minlot','maxlot','pipUsd','marginLot','marginPct','fee'].map(k=>[k,$(k).valueAsNumber]));c.grow=$('lotMode').value==='grow';
  if(c.goal<=c.initial||c.maxlot<c.minlot)throw Error('مقصد باید بیشتر از سرمایهٔ شروع و سقف لات دست‌کم برابر حداقل لات باشد.');
  if(c.goal>1e12||Object.values(c).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v>1e12)))throw Error('عددهای معتبر تا یک تریلیون وارد کن.');
  const plans=comparePlans(days,c),mode=$('mode').value;
  const compound=mode==='compound',name=compound?'رشد مرکب':modeNames[mode];
- const firstProfit=compound&&$('firstProfit').value!==''?$('firstProfit').valueAsNumber:null;
- const p=compound?compoundPlan(days,c,firstProfit):plans[mode];
+ const p=compound?compoundPlan(days,c):plans[mode];
  const summary=Object.entries(plans).map(([k,v])=>[modeNames[k],fmt(v.b),fmt(v.peak,4),fmt(v.peakLot,6),v.missing]);
  table($('compare'),['مسیر','پایان فرضی · $','بیشترین پیپ','بیشترین لات','روز بدون حجم مجاز'],summary);
  const h=days.length+' روز معاملاتی | '+parts(fa,days[0].t)+' تا '+parts(fa,days.at(-1).t)+' | '+iso(days[0].t)+' تا '+iso(days.at(-1).t);
  $('headline').textContent=h;
  const status=(compound?'رشد فرضی روزانه '+fmt(p.rate*100,3)+'٪ | سود هدف روز اول '+fmt(p.rows[0].target)+' دلار | '+(p.missing?'':'زمان لازم '+fmt(p.required)+' روز معاملاتی | ')+'موجودی برآوردی پایان بازه '+fmt(p.b)+' دلار':name)+' | مقصد $'+fmt(c.goal)+' | کسری برآوردی $'+fmt(Math.max(0,c.goal-p.b))+(p.missing?' | حجم مجاز برای '+p.missing+' روز به دست نیامد.':'');
  $('active').textContent=status;
- const key='daily-goals:'+JSON.stringify([c,mode,...(compound?[firstProfit]:[]),days.map(d=>[d.t,d.status])]);
+ const key='daily-goals:'+JSON.stringify([c,mode,...(compound?[null]:[]),days.map(d=>[d.t,d.status])]);
  let checked=new Set();
  try{checked=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
  const rows=p.rows.map(r=>['',parts(fa,r.t),iso(r.t),fmt(r.target),r.l?fmt(r.pips,4):'حجم مجاز ندارد',fmt(r.l,6),fmt(r.end)]);
@@ -179,6 +174,12 @@ $('plan').onsubmit=e=>{e.preventDefault();$('message').textContent='';$('notice'
  ...rows.map(([,sh,g,target,pips,lot,end])=>(checked.has(g)?'☑':'☐')+' '+sh+' ('+g+')\nهدف سود: '+target+' دلار  •  پیپ لازم: '+pips+'  •  لات: '+lot+'  •  موجودی پایان: '+end+' دلار')].join('\n\n');
  $('result').hidden=false;
  }catch(err){$('result').hidden=true;$('message').textContent=err.message}};
+let pending;
+function queueCalculation(){ clearTimeout(pending);pending=setTimeout(calculate,150) }
+$('plan').addEventListener('input',queueCalculation);
+$('plan').addEventListener('change',queueCalculation);
+$('plan').onsubmit=e=>{e.preventDefault();clearTimeout(pending);calculate()};
+calculate();
 $('print').onclick=()=>window.print();
 $('copy').onclick=async()=>{const exported=exportPlan();try{await navigator.clipboard.writeText(exported);$('notice').textContent='جدول کپی شد.'}catch{$('manual').value=exported;$('manual').hidden=false;$('manual').select();$('notice').textContent='متن را انتخاب و کپی کن.'}};
 const symbols={chart:'<path d="M3 3v18h18M7 15l4-4 3 2 5-6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',slider:'<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1m3 0h1m3 0h1m-9 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/>',table:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 10v9"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/>',print:'<path d="M6 8V3h12v5m0 9h3V8H3v9h3m0-4h12v8H6zM6 11h1"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>',wallet:'<path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v13a1 1 0 0 0 1 1h17V8M17 14h1"/>',none:''};
