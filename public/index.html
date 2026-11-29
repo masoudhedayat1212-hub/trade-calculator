@@ -7,14 +7,15 @@ main>*{min-width:0}@media(max-width:480px){main{padding:10px}.grid{grid-template
 <label>سرمایهٔ شروع · دلار<input id="initial" type="number" min=".01" step="any" value="100" required></label>
 <label>سرمایهٔ مقصد · دلار<input id="goal" type="number" min=".01" step="any" value="200" required></label>
 <label>هدف سرمایه<select id="goalType"><option value="amount">مبلغ دلخواه</option><option value="double">دو برابر در این بازه</option></select></label>
-<label>مسیر روزانه<select id="mode"><option value="flat">یکسان · دلار ثابت</option><option value="up">سبک به سنگین</option><option value="down">سنگین به سبک</option><option value="pip">پیپ ثابت</option></select></label>
+<label>مسیر روزانه<select id="mode"><option value="compound" selected>رشد مرکب · مثل دوبرابر شدن سرمایه</option><option value="flat">یکسان · دلار ثابت</option><option value="up">سبک به سنگین</option><option value="down">سنگین به سبک</option><option value="pip">پیپ ثابت</option></select></label>
+<label id="paceField">سود دلخواه روز اول · دلار<input id="firstProfit" type="number" min="0.01" max="1000000000000" step="any" placeholder="خالی = محاسبه از روی مقصد"><small>اگر مبلغی وارد کنی، برنامه با همان درصد رشد پیش می‌رود و زمان لازم تا مقصد را نشان می‌دهد.</small></label>
 <label>شروع · میلادی<input id="start" type="date" required></label>
 <label>شروع · شمسی<input readonly aria-haspopup="dialog" class="sh" id="startFa" placeholder="۱۴۰۵-۰۹-۰۷" required></label>
 <label>پایان · میلادی<input id="end" type="date" required></label>
 <label>پایان · شمسی<input readonly aria-haspopup="dialog" class="sh" id="endFa" placeholder="۱۴۰۵-۱۰-۰۷" required></label>
 <label class="wide">تعطیلی‌ها و روزهای کوتاه‌شده<textarea id="holidays" rows="2" placeholder="هر تاریخ در یک خط"></textarea><small>تاریخ شمسی یا میلادی، با «کوتاه» در انتهای خط برای روز کوتاه‌شده. شنبه و یکشنبه حذف می‌شوند. تاریخ‌های بروکر را وارد کن.</small></label>
 </div>
-<details open><summary><span class="icon icons" data-icon="lots"></span>لات و مشخصات حساب</summary><div class="grid">
+<details><summary><span class="icon icons" data-icon="lots"></span>لات و مشخصات حساب</summary><div class="grid">
 <label>روش لات<select id="lotMode"><option value="grow">متناسب با موجودی</option><option value="fixed">ثابت، با بررسی سقف‌ها</option></select></label>
 <label>لات شروع<input id="base" type="number" min=".00001" step="any" value=".01" required></label>
 <label>گام تغییر لات<input id="step" type="number" min=".00001" step="any" value=".01" required></label>
@@ -26,8 +27,8 @@ main>*{min-width:0}@media(max-width:480px){main{padding:10px}.grid{grid-template
 <label>هزینهٔ یک معامله در یک لات · دلار<input id="fee" type="number" min="0" step="any" value="0" required></label>
 <p class="wide"><small>اعداد اولیه نمونه‌اند. ارزش پیپ، مارجین، هزینه و حجم مجاز را از بروکر وارد کن. برآورد برای یک حجم و یک هزینه در هر روز است و سود یا امکان اجرای سفارش را تضمین نمی‌کند.</small></p>
 </div></details><div class="actions"><button class="primary" type="submit"><span class="icon icons" data-icon="calc"></span>محاسبه و مقایسه</button></div><p id="message" class="warn" role="alert"></p></form>
-<section id="result" hidden><h2><span class="icon icons" data-icon="table"></span>برگهٔ هدف روزانه</h2><p id="headline"></p><div class="scroll comparison"><table id="compare"></table></div><p id="active" class="metric"></p><div class="actions"><button id="copy"><span class="icon icons" data-icon="copy"></span>کپی جدول</button><button id="print"><span class="icon icons" data-icon="print"></span>چاپ جدول</button></div><p id="notice" role="status"></p><textarea id="manual" hidden aria-label="متن قابل کپی" readonly></textarea><div class="scroll"><table id="rows"></table></div></section>
-<section id="iconsPanel"><h2>ظاهر آیکون‌ها</h2><div id="iconSettings" class="grid"></div></section></main><dialog id="calendar" aria-label="تقویم شمسی"><h2 id="calTitle"></h2><div class="calnav"><button id="prev" aria-label="ماه قبل">‹</button><select id="calMonth" aria-label="ماه"></select><select id="calYear" aria-label="سال"></select><button id="next" aria-label="ماه بعد">›</button></div><div id="calDays"></div><button id="calClose">بستن</button></dialog>
+<section id="result" hidden><h2><span class="icon icons" data-icon="table"></span>برگهٔ هدف روزانه</h2><p id="headline"></p><details class="comparison"><summary>مقایسهٔ روش‌های دلار و پیپ</summary><div class="scroll"><table id="compare"></table></div></details><p id="active" class="metric"></p><div class="actions"><button id="copy"><span class="icon icons" data-icon="copy"></span>کپی جدول</button><button id="print"><span class="icon icons" data-icon="print"></span>چاپ جدول</button></div><p id="notice" role="status"></p><textarea id="manual" hidden aria-label="متن قابل کپی" readonly></textarea><div class="scroll"><table id="rows"></table></div></section>
+<details id="iconsPanel"><summary>ظاهر آیکون‌ها</summary><div id="iconSettings" class="grid"></div></details></main><dialog id="calendar" aria-label="تقویم شمسی"><h2 id="calTitle"></h2><div class="calnav"><button id="prev" aria-label="ماه قبل">‹</button><select id="calMonth" aria-label="ماه"></select><select id="calYear" aria-label="سال"></select><button id="next" aria-label="ماه بعد">›</button></div><div id="calDays"></div><button id="calClose">بستن</button></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), day=86400000;
@@ -98,7 +99,24 @@ for(const field of ['start','end']){
 function updateGoal(){const twice=$('goalType').value==='double';$('goal').readOnly=twice;if(twice)$('goal').value=2*Number($('initial').value)}
 $('goalType').onchange=updateGoal;$('initial').oninput=updateGoal;
 const modeNames={flat:'یکسان · دلار ثابت',up:'سبک به سنگین',down:'سنگین به سبک',pip:'پیپ ثابت'};
-const cols=['انجام شد','تاریخ شمسی','تاریخ میلادی','هدف سود (دلار)','پیپ لازم','لات'];
+$('mode').onchange=()=>{const hidden=$('mode').value!=='compound';$('paceField').hidden=hidden;$('firstProfit').disabled=hidden};
+function compoundPlan(days,c,firstProfit){
+ const logGoal=Math.log(c.goal/c.initial);
+ const step=firstProfit===null?logGoal/days.length:Math.log1p(firstProfit/c.initial);
+ const required=Math.ceil(logGoal/step-1e-10);
+ let b=c.initial,missing=0;
+ const rows=[];
+ for(const d of days){
+   if(b>=c.goal)break;
+   const start=b,l=volume(b,c);
+   const target=Math.min(c.goal-b,b*Math.expm1(step));
+   const pips=l?(target/l+c.fee)/c.pipUsd:NaN;
+   if(l){b+=target;if(c.goal-b<=Number.EPSILON*c.goal*16)b=c.goal}else missing++;
+   rows.push({...d,start,l,pips,target,end:b});
+ }
+ return {rows,b,missing,required,rate:Math.expm1(step)};
+}
+const cols=['انجام شد','تاریخ شمسی','تاریخ میلادی','هدف سود (دلار)','پیپ لازم','لات','موجودی پایان (دلار)'];
 const fmt=(n,p=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:p}):'—';
 function table(el,headers,rows){el.replaceChildren();const head=el.createTHead().insertRow();for(const v of headers){const th=document.createElement('th');th.scope='col';th.textContent=v;head.append(th)}const body=el.createTBody();for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}}
 function dates(s,e,raw){if(!Number.isFinite(s+e)||e<s||e-s>5*366*day)throw Error('بازهٔ تاریخ را بین یک روز و پنج سال انتخاب کن.');
@@ -132,17 +150,20 @@ $('plan').onsubmit=e=>{e.preventDefault();$('message').textContent='';$('notice'
  const c=Object.fromEntries(['initial','goal','base','step','minlot','maxlot','pipUsd','marginLot','marginPct','fee'].map(k=>[k,$(k).valueAsNumber]));c.grow=$('lotMode').value==='grow';
  if(c.goal<=c.initial||c.maxlot<c.minlot)throw Error('مقصد باید بیشتر از سرمایهٔ شروع و سقف لات دست‌کم برابر حداقل لات باشد.');
  if(c.goal>1e12||Object.values(c).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v>1e12)))throw Error('عددهای معتبر تا یک تریلیون وارد کن.');
- const plans=comparePlans(days,c),mode=$('mode').value,p=plans[mode];
+ const plans=comparePlans(days,c),mode=$('mode').value;
+ const compound=mode==='compound',name=compound?'رشد مرکب':modeNames[mode];
+ const firstProfit=compound&&$('firstProfit').value!==''?$('firstProfit').valueAsNumber:null;
+ const p=compound?compoundPlan(days,c,firstProfit):plans[mode];
  const summary=Object.entries(plans).map(([k,v])=>[modeNames[k],fmt(v.b),fmt(v.peak,4),fmt(v.peakLot,6),v.missing]);
  table($('compare'),['مسیر','پایان فرضی · $','بیشترین پیپ','بیشترین لات','روز بدون حجم مجاز'],summary);
  const h=days.length+' روز معاملاتی | '+parts(fa,days[0].t)+' تا '+parts(fa,days.at(-1).t)+' | '+iso(days[0].t)+' تا '+iso(days.at(-1).t);
  $('headline').textContent=h;
- const status=modeNames[mode]+' | مقصد $'+fmt(c.goal)+' | کسری برآوردی $'+fmt(Math.max(0,c.goal-p.b))+(p.missing?' | حجم مجاز برای '+p.missing+' روز به دست نیامد.':'');
+ const status=(compound?'رشد فرضی روزانه '+fmt(p.rate*100,3)+'٪ | سود هدف روز اول '+fmt(p.rows[0].target)+' دلار | '+(p.missing?'':'زمان لازم '+fmt(p.required)+' روز معاملاتی | ')+'موجودی برآوردی پایان بازه '+fmt(p.b)+' دلار':name)+' | مقصد $'+fmt(c.goal)+' | کسری برآوردی $'+fmt(Math.max(0,c.goal-p.b))+(p.missing?' | حجم مجاز برای '+p.missing+' روز به دست نیامد.':'');
  $('active').textContent=status;
- const key='daily-goals:'+JSON.stringify([c,mode,days.map(d=>[d.t,d.status])]);
+ const key='daily-goals:'+JSON.stringify([c,mode,...(compound?[firstProfit]:[]),days.map(d=>[d.t,d.status])]);
  let checked=new Set();
  try{checked=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
- const rows=p.rows.map(r=>['',parts(fa,r.t),iso(r.t),fmt(r.target),r.l?fmt(r.pips,4):'حجم مجاز ندارد',fmt(r.l,6)]);
+ const rows=p.rows.map(r=>['',parts(fa,r.t),iso(r.t),fmt(r.target),r.l?fmt(r.pips,4):'حجم مجاز ندارد',fmt(r.l,6),fmt(r.end)]);
  table($('rows'),cols,rows);
  for(const [i,tr] of Array.from($('rows').tBodies[0].rows).entries()){
    const box=document.createElement('input');box.type='checkbox';box.checked=checked.has(rows[i][2]);
@@ -154,8 +175,8 @@ $('plan').onsubmit=e=>{e.preventDefault();$('message').textContent='';$('notice'
    const mark=document.createElement('span');mark.className='paperMark';mark.setAttribute('aria-hidden','true');
    tr.cells[0].append(box,mark);
  }
- exportPlan=()=>['برگهٔ هدف روزانه','سرمایهٔ شروع: '+fmt(c.initial)+' دلار | مقصد: '+fmt(c.goal)+' دلار',modeNames[mode],
- ...rows.map(([,sh,g,target,pips,lot])=>(checked.has(g)?'☑':'☐')+' '+sh+' ('+g+')\nهدف سود: '+target+' دلار  •  پیپ لازم: '+pips+'  •  لات: '+lot)].join('\n\n');
+ exportPlan=()=>['برگهٔ هدف روزانه','سرمایهٔ شروع: '+fmt(c.initial)+' دلار | مقصد: '+fmt(c.goal)+' دلار',status,
+ ...rows.map(([,sh,g,target,pips,lot,end])=>(checked.has(g)?'☑':'☐')+' '+sh+' ('+g+')\nهدف سود: '+target+' دلار  •  پیپ لازم: '+pips+'  •  لات: '+lot+'  •  موجودی پایان: '+end+' دلار')].join('\n\n');
  $('result').hidden=false;
  }catch(err){$('result').hidden=true;$('message').textContent=err.message}};
 $('print').onclick=()=>window.print();
